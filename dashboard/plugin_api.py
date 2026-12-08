@@ -38,7 +38,7 @@ def _profile_scope(profile: Optional[str]):
 
 @router.get("/health")
 async def health() -> dict[str, Any]:
-    return {"ok": True, "plugin": "nous-prices", "version": "0.1.2"}
+    return {"ok": True, "plugin": "nous-prices", "version": "0.1.5"}
 
 
 @router.get("/catalog")
