@@ -7,6 +7,7 @@ local one, without copying credentials into the Desktop process.
 
 from __future__ import annotations
 
+import os
 import time
 from decimal import Decimal
 from typing import Any, Optional
@@ -74,6 +75,15 @@ def _model_fingerprint(models: list[str]) -> str:
     return ",".join(sorted(m for m in models if isinstance(m, str)))
 
 
+def _portal_verify(auth_state: Any, resolve_httpx_verify) -> Any:
+    """TLS settings saved with the Nous login (insecure, CA bundle), through the public resolver."""
+    tls = auth_state.get("tls") if isinstance(auth_state, dict) else None
+    tls = tls if isinstance(tls, dict) else {}
+    insecure = str(tls.get("insecure", "")).strip().lower() in {"1", "true", "yes", "on"}
+    ca_bundle = tls.get("ca_bundle") or os.getenv("HERMES_CA_BUNDLE") or None
+    return resolve_httpx_verify(ca_bundle=ca_bundle, ssl_verify=False if insecure else None)
+
+
 def _nous_context_lengths(models: list[str], profile: str = "") -> dict[str, int]:
     """Read exact Portal IDs while the caller's profile scope is active.
 
@@ -88,18 +98,17 @@ def _nous_context_lengths(models: list[str], profile: str = "") -> dict[str, int
     if cached:
         return cached[1]
     try:
-        from hermes_cli.auth import (
-            _resolve_verify, get_provider_auth_state, resolve_nous_runtime_credentials,
-        )
-        from hermes_cli.auth_nous import _nous_http_client
+        import httpx
+        from agent.ssl_verify import resolve_httpx_verify
+        from hermes_cli.auth import get_provider_auth_state, resolve_nous_runtime_credentials
 
         credentials = resolve_nous_runtime_credentials(timeout_seconds=10)
         base_url = credentials["base_url"].rstrip("/")
         api_key = credentials["api_key"]
         if not base_url or not api_key:
             return {}
-        verify = _resolve_verify(auth_state=get_provider_auth_state("nous"))
-        with _nous_http_client(10, verify) as client:
+        verify = _portal_verify(get_provider_auth_state("nous"), resolve_httpx_verify)
+        with httpx.Client(timeout=httpx.Timeout(10), headers={"Accept": "application/json"}, verify=verify) as client:
             response = client.get(f"{base_url}/models", headers={"Authorization": f"Bearer {api_key}"})
             response.raise_for_status()
             rows = response.json().get("data", [])

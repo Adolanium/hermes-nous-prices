@@ -4,3 +4,4 @@ description: "Nous Portal model pricing with a Gateway-side API and Hermes Deskt
 author: Adolanium
 manifest_version: 1
 kind: standalone
+requires_hermes: ">=0.21.6"
