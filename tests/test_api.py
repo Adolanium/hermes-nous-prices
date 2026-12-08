@@ -18,7 +18,11 @@ def api(request, monkeypatch):
     state = SimpleNamespace(profile=None, guest=False, failure=None, calls=[],
                             metadata_calls=[], metadata_failure=None,
                             models=[{'id': 'work', 'context_length': 131072}],
-                            catalog_models=['work'])
+                            catalog_models=['work'], auth_state={}, clients=[], verify_calls=[])
+
+    def resolve_verify(**kwargs):
+        state.verify_calls.append(kwargs)
+        return 'verify-context'
 
     @contextmanager
     def scope(profile):
@@ -71,15 +75,16 @@ def api(request, monkeypatch):
 
     modules = {
         'hermes_cli.auth': {'resolve_nous_runtime_credentials': credentials,
-                            'get_provider_auth_state': lambda provider: {},
-                            '_resolve_verify': lambda **kwargs: True},
-        'hermes_cli.auth_nous': {'_nous_http_client': lambda *args: PortalClient()},
+                            'get_provider_auth_state': lambda provider: state.auth_state},
+        'agent.ssl_verify': {'resolve_httpx_verify': resolve_verify},
         'hermes_cli.inventory': {'load_picker_context': picker, 'build_model_options_payload': catalog},
         'hermes_cli.web_server_profiles': {'_config_profile_scope': scope},
         'hermes_cli.anon_auth': {'guest_carries_inference': lambda: state.guest},
         'agent.billing_view': {'BillingState': SimpleNamespace, 'build_billing_state': billing},
         'tui_gateway.billing_view': {'_serialize_billing_state': serialize},
     }
+    import httpx
+    monkeypatch.setattr(httpx, 'Client', lambda **kwargs: state.clients.append(kwargs) or PortalClient())
     for name, exports in modules.items():
         module = ModuleType(name)
         module.__dict__.update(exports)
@@ -111,6 +116,14 @@ def test_context_metadata_uses_scoped_nous_credentials(api):
         ('credentials', 'work'),
         ('work', 'https://nous.example/v1/models', {'Authorization': 'Bearer test-only-key'}),
     ]
+
+
+def test_context_metadata_honours_saved_tls_settings(api):
+    client, state = api
+    state.auth_state = {'tls': {'insecure': 'true', 'ca_bundle': '/tmp/portal-ca.pem'}}
+    assert client.get('/api/plugins/nous-prices/catalog?profile=tls').status_code == 200
+    assert state.verify_calls[-1] == {'ca_bundle': '/tmp/portal-ca.pem', 'ssl_verify': False}
+    assert state.clients[-1]['verify'] == 'verify-context'
 
 
 def test_context_cache_reuses_same_list_and_refreshes_changed_list(api):

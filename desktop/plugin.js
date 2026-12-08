@@ -138,8 +138,19 @@ const EN = {
   chipFast: 'Fast',
   otherLab: 'Other',
   statusbarTip: m => `Nous Portal profile default · ${m} · input / output, USD per million tokens`,
+  refreshUnit: 'Refresh interval unit',
   collapse: 'Collapse section',
   expand: 'Expand section'
+}
+
+// The redesigned shell says agent where classic says profile (English only; other
+// languages keep their wording in both shells).
+const REDESIGN = {
+  en: {
+    defaultSetDetail: m => `${m} · applies to new chats with this agent`,
+    defaultPrice: 'Agent default price',
+    statusbarTip: m => `Nous Portal agent default · ${m} · input / output, USD per million tokens`
+  }
 }
 
 const LOCALES = {
@@ -245,7 +256,8 @@ const CSS = `
 .np-stats{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--ui-text-tertiary)}
 .np-stats b{color:var(--ui-text-secondary);font-weight:600;font-variant-numeric:tabular-nums}
 .np-stats .np-stat-sep{color:var(--ui-text-quaternary)}
-.np-head-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.np-head-actions{display:flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0;flex-wrap:wrap}
+.np-settings-row{flex-wrap:wrap;min-width:0}
 .np-account{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:8px;background:var(--ui-bg-tertiary)}
 .np-account-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .np-account-plan{font-size:12.5px;font-weight:650;color:var(--ui-text-primary)}
@@ -264,7 +276,7 @@ const CSS = `
 .np-toolbar .np-selects{display:flex;align-items:center;gap:6px;margin-left:auto}
 /* SDK SelectTrigger is w-full justify-between; in a shrink-wrap flex row that can
    shrink below content and push the chevron past the border. Size to content. */
-.np-selects [data-slot='select-trigger']{width:auto;flex:none;min-width:0}
+.np-select-trigger{width:auto;flex:none;min-width:0}
 .np-notice{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;font-size:11.5px;color:var(--ui-text-secondary);background:color-mix(in srgb,var(--ui-yellow) 10%,transparent)}
 .np-notice[data-tone=info]{background:var(--ui-bg-tertiary)}
 .np-notice>svg{width:12px;height:12px;flex-shrink:0;color:var(--ui-yellow)}
@@ -1076,15 +1088,15 @@ function PricesPage({ ctx }) {
                 refreshing ? jsx(GlyphSpinner, { ariaLabel: t('refresh') }) : jsx(icons.RefreshCw, { 'aria-hidden': true })
               })
             }),
-            jsx('div', { className: 'np-settings-row', style: { display: 'flex', alignItems: 'center', gap: 8 }, children: [
+            jsxs('div', { className: 'np-settings-row', style: { display: 'flex', alignItems: 'center', gap: 8 }, children: [
               jsx(Button, { variant: 'secondary', size: 'xs', type: 'button', className: refreshSettings.autoRefresh ? 'np-toggle-on' : 'np-toggle-off', 'aria-pressed': refreshSettings.autoRefresh, onClick: () => refreshSettings.changeAuto(!refreshSettings.autoRefresh), children: `${t('autoRefresh')}: ${refreshSettings.autoRefresh ? t('toggleOn') : t('toggleOff')}` }),
-              jsx('div', { style: { display: refreshSettings.autoRefresh ? 'flex' : 'none', alignItems: 'center', gap: 6 }, children: [
+              jsxs('div', { style: { display: refreshSettings.autoRefresh ? 'flex' : 'none', alignItems: 'center', gap: 6 }, children: [
                 jsxs(Select, { value: String(refreshSettings.intervalNum), onValueChange: v => refreshSettings.changeIntervalNum(Number(v)), children: [
-                  jsx(SelectTrigger, { size: 'sm', 'aria-label': t('refreshInterval'), children: jsx(SelectValue, {}) }),
+                  jsx(SelectTrigger, { size: 'xs', className: 'np-select-trigger', 'aria-label': t('refreshInterval'), children: jsx(SelectValue, {}) }),
                   jsx(SelectContent, { children: REFRESH_INTERVAL_NUMBERS.map(n => jsx(SelectItem, { value: String(n), children: String(n) }, String(n))) })
                 ] }),
                 jsxs(Select, { value: refreshSettings.intervalUnit, onValueChange: u => refreshSettings.changeIntervalUnit(u), children: [
-                  jsx(SelectTrigger, { size: 'sm', children: jsx(SelectValue, {}) }),
+                  jsx(SelectTrigger, { size: 'xs', className: 'np-select-trigger', 'aria-label': t('refreshUnit'), children: jsx(SelectValue, {}) }),
                   jsxs(SelectContent, { children: [
                     jsx(SelectItem, { value: 'minutes', children: t('minutes') }, 'minutes'),
                     jsx(SelectItem, { value: 'hours', children: t('hours') }, 'hours')
@@ -1119,14 +1131,14 @@ function PricesPage({ ctx }) {
               }),
               jsxs('div', { className: 'np-selects', children: [
                 jsxs(Select, { value: lab, onValueChange: pickLab, children: [
-                  jsx(SelectTrigger, { 'aria-label': t('lab'), size: 'sm', children: jsx(SelectValue, {}) }),
+                  jsx(SelectTrigger, { 'aria-label': t('lab'), size: 'sm', className: 'np-select-trigger', children: jsx(SelectValue, {}) }),
                   jsxs(SelectContent, { children: [
                     jsx(SelectItem, { value: '*', children: t('allLabs') }, '*'),
                     labs.map(([key, label]) => jsx(SelectItem, { value: key, children: key === 'other' ? t('otherLab') : label }, key))
                   ] })
                 ] }),
                 jsxs(Select, { value: sort, onValueChange: pickSort, children: [
-                  jsx(SelectTrigger, { 'aria-label': t('recommended'), size: 'sm', children: jsx(SelectValue, {}) }),
+                  jsx(SelectTrigger, { 'aria-label': t('recommended'), size: 'sm', className: 'np-select-trigger', children: jsx(SelectValue, {}) }),
                   jsx(SelectContent, { children: [
                     jsx(SelectItem, { value: 'recommended', children: t('recommended') }, 'recommended'),
                     jsx(SelectItem, { value: 'price-asc', children: t('priceAsc') }, 'price-asc'),
@@ -1236,7 +1248,8 @@ export default {
   name: 'Nous Portal Pricing',
   description: 'Browse every Nous Portal model with live prices, sale discounts, and free-tier availability.',
   register(ctx) {
-    ctx.i18n.register(LOCALES)
+    const disposeI18n = ctx.i18n.register(LOCALES, { redesign: REDESIGN })
+    if (typeof disposeI18n === 'function') ctx.onDispose(disposeI18n)
 
     const style = document.createElement('style')
     style.textContent = CSS

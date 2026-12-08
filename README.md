@@ -45,7 +45,7 @@ hermes plugins install Adolanium/hermes-nous-prices
 hermes plugins enable nous-prices
 ```
 
-Restart the Gateway to mount the API. On a machine running both Gateway and Desktop, Hermes' combined-package support discovers `desktop/plugin.js`. Restart Desktop or rescan plugins, then enable **Nous Pricing** in Capabilities > Plugins.
+Restart the Gateway to mount the API. On a machine running both Gateway and Desktop, Hermes' combined-package support discovers `desktop/plugin.js`. Restart Desktop or rescan plugins, then turn on **Nous Portal Pricing**: in the redesigned interface, open the agent's settings, then **Plugins**; in the classic interface, use Capabilities > Plugins. Needs Hermes 0.21.6 or later.
 
 ### Desktop with a remote Gateway
 
@@ -66,7 +66,7 @@ If you set a custom `HERMES_HOME`, use `$HERMES_HOME/desktop-plugins/hermes-nous
 
 Keep one Desktop installation. Before switching from a manual install to a unified package, back up and move the manual folder outside `desktop-plugins`; Hermes does not overwrite manual installs. Keep the plugin's saved settings. The Desktop plugin ID remains `nous-prices`.
 
-Connect your Nous Portal account in Hermes Settings to load account information. Open **Nous Pricing** from the sidebar, use **Nous Portal Pricing: open model pricing** in the command palette, or press **Ctrl+Alt+P** on Windows/Linux and **Cmd+Alt+P** on macOS.
+Connect your Nous Portal account in Hermes Settings to load account information. Open **Nous Pricing** from the rail (redesign) or the sidebar (classic), use **Nous Portal Pricing: open model pricing** in the command palette, or press **Ctrl+Alt+P** on Windows/Linux and **Cmd+Alt+P** on macOS.
 
 ## 💾 Prices that stay loaded
 
@@ -132,16 +132,14 @@ The maintainer keeps the signing key outside this repository. The plugin include
 
 The `catalog/` directory packages this Desktop plugin for the Hermes plugin catalog,
 using the [combined package layout](https://hermes-agent.nousresearch.com/docs/developer-guide/desktop-plugin-sdk#one-package-both-sdks).
-Catalog admission is pending. The repository does not imply approval or endorsement.
-
-To install the package directly before catalog admission:
+It is listed in the catalog as `hermes-nous-prices`: install it from **Hermes Market → Plugins**, or run
 
 ```sh
 hermes plugins install Adolanium/hermes-nous-prices/catalog
 ```
 
 Run `hermes plugins enable nous-prices` and restart the Gateway, then rescan Desktop
-plugins and enable the Desktop component in Capabilities > Plugins. This package adds no Agent tools, hooks, or middleware.
+plugins and turn on **Nous Portal Pricing** (agent settings → **Plugins** in the redesign, Capabilities > Plugins in classic). This package adds no Agent tools, hooks, or middleware.
 It requires Hermes Desktop with combined-package support. On a remote backend,
 the Desktop component must also be installed on the machine running the app.
 
@@ -150,8 +148,8 @@ installation per Desktop plugin. Before switching from a manual install, back up
 and move its folder out of the Desktop plugin directory; Hermes intentionally
 does not overwrite manual installations. Keep plugin settings when migrating.
 
-After catalog admission, use `hermes plugins update nous-prices` and rescan
-Desktop plugins to adopt a reviewed update. The packaged copy has no in-app update or restore controls. Its release downloader, signature verifier, backup/restore updater, and code-replacement helpers are removed at build time. Standalone signed updates
+Use `hermes plugins update nous-prices` and rescan Desktop plugins to adopt a
+reviewed update. The packaged copy has no in-app update or restore controls. Its release downloader, signature verifier, backup/restore updater, and code-replacement helpers are removed at build time. Standalone signed updates
 continue to use the existing root files.
 
 The catalog entry is named `hermes-nous-prices`; the installed package and its API namespace are `nous-prices`. If you installed the earlier `0.0.1.post1` preview, back it up and uninstall `hermes-nous-prices` before installing this package so both names are not enabled together.
