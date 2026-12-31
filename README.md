@@ -45,7 +45,7 @@ hermes plugins install Adolanium/hermes-nous-prices
 hermes plugins enable nous-prices
 ```
 
-Restart the Gateway to mount the API. On a machine running both Gateway and Desktop, Hermes' combined-package support discovers `desktop/plugin.js`. Restart Desktop or rescan plugins, then turn on **Nous Portal Pricing**: in the redesigned interface, open the agent's settings, then **Plugins**; in the classic interface, use Capabilities > Plugins. Needs Hermes 0.21.6 or later.
+Restart the Gateway to mount the API. On a machine running both Gateway and Desktop, Hermes' combined-package support discovers `desktop/plugin.js`. Restart Desktop or rescan plugins, then turn on **Nous Portal Pricing**: in the redesigned interface, open the agent's settings, then **Plugins**; in the classic interface, use Capabilities > Plugins. Needs Hermes 1.1.0 or later.
 
 ### Desktop with a remote Gateway
 
@@ -140,7 +140,7 @@ hermes plugins install Adolanium/hermes-nous-prices/catalog
 
 Run `hermes plugins enable nous-prices` and restart the Gateway, then rescan Desktop
 plugins and turn on **Nous Portal Pricing** (agent settings → **Plugins** in the redesign, Capabilities > Plugins in classic). This package adds no Agent tools, hooks, or middleware.
-It requires Hermes Desktop with combined-package support. On a remote backend,
+It requires Hermes 1.1.0 or later. On a remote backend,
 the Desktop component must also be installed on the machine running the app.
 
 The existing root `plugin.js` remains the standalone distribution. Keep one
@@ -157,7 +157,7 @@ The catalog entry is named `hermes-nous-prices`; the installed package and its A
 For development, edit root `plugin.js`, `dashboard/`, and `__init__.py`, then run
 `python scripts/build_catalog.py`. Commit the generated `desktop/` and `catalog/`
 files. CI checks both distributions and runs HTTP and Desktop transport tests.
-Catalog packaging releases use `catalog-v0.1.5` and are not marked as the latest
+Catalog packaging releases use `catalog-v0.1.6` and are not marked as the latest
 standalone release.
 
 Run the checks with:

@@ -1,6 +1,6 @@
 """Nous Portal Pricing Gateway companion plugin."""
 
+from hermes_sdk import Plugin
 
-def register(ctx) -> None:
-    """The Desktop-facing API is mounted from dashboard/plugin_api.py."""
-    return None
+# The Desktop-facing API is mounted from dashboard/plugin_api.py.
+plugin = Plugin()
